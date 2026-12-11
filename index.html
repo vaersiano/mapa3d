@@ -838,33 +838,35 @@ on('#bTotalMap', () => {
   msg('Mapa total (norte arriba)');
 });
 
-// Abre la cámara: OpenCamera, NoteCam y luego la cámara por defecto del móvil
-const CAM_INTENTS = [
-  'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=net.sourceforge.opencamera.sas.custom;end',
-  'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=net.sourceforge.opencamera.dev;end',
-  'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.derekr.NoteCam;end',
-  'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;package=com.android.camera;end',
-  'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;package=com.oppo.camera;end',
-  'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;package=com.huawei.camera;end'
-];
+// Abre exclusivamente OpenCamera (paquete personalizado net.sourceforge.opencamera.sas.custom)
+const OPEN_CAMERA_INTENT =
+  'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=net.sourceforge.opencamera.sas.custom;end';
+
 let camBusy = false;
+
 async function openCameraApp() {
   if (camBusy) return;
   camBusy = true;
+
   let left = false;
-  const onVis = () => { if (document.hidden) left = true; };
-  const onLeave = () => { left = true; };
+  const onVis = () => {
+    if (document.hidden) left = true;
+  };
+  const onLeave = () => {
+    left = true;
+  };
+
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onLeave);
   window.addEventListener('blur', onLeave);
+
   try {
-    for (const u of CAM_INTENTS) {
-      left = false;
-      window.location.href = u;
-      await new Promise(r => setTimeout(r, 1200));
-      if (left || document.hidden) return;
+    window.location.href = OPEN_CAMERA_INTENT;
+    await new Promise(resolve => setTimeout(resolve, 1200));
+
+    if (!left && !document.hidden) {
+      msg('No se pudo abrir OpenCamera (net.sourceforge.opencamera.sas.custom)');
     }
-    msg('No se encontró ninguna aplicación de cámara');
   } finally {
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onLeave);
