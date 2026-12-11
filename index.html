@@ -980,39 +980,34 @@ on('#bTotalMap', () => {
   msg('Mapa total (norte arriba)');
 });
 
-// Abre el programa de cámara por orden: OpenCamera, NoteCam y cámara por defecto del móvil
-const CAM_INTENTS = [
-  'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=net.sourceforge.opencamera.sas.custom;end',
-  'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=net.sourceforge.opencamera.dev;end',
-  'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.derekr.NoteCam;end',
-  'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;package=com.android.camera;end',
-  'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;package=com.oppo.camera;end',
-  'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;package=com.huawei.camera;end'
-];
+// Abre el clon de OpenCamera (net.sourceforge.opencamera.sas.custom) por intent://
+// y le envía el texto como query string ?tag=...
+const CAM_PKG = 'net.sourceforge.opencamera.sas.custom';
 let camBusy = false;
-async function openCameraApp() {
+function openCameraApp(texto) {
   if (camBusy) return;
   camBusy = true;
-  let left = false;
-  const onVis = () => { if (document.hidden) left = true; };
-  const onLeave = () => { left = true; };
-  document.addEventListener('visibilitychange', onVis);
-  window.addEventListener('pagehide', onLeave);
-  window.addEventListener('blur', onLeave);
+
+  const t = (texto == null ? '' : String(texto)).trim();
+  const q = t ? ('?tag=' + encodeURIComponent(t)) : '';
+  const intentUrl =
+    'intent://camera' + q + '#Intent;scheme=opencamera;package=' + CAM_PKG + ';end';
+
   try {
-    for (const u of CAM_INTENTS) {
-      left = false;
-      window.location.href = u;
-      await new Promise(r => setTimeout(r, 1200));
-      if (left || document.hidden) return;
-    }
-    msg('No se encontró ninguna aplicación de cámara');
-  } finally {
-    document.removeEventListener('visibilitychange', onVis);
-    window.removeEventListener('pagehide', onLeave);
-    window.removeEventListener('blur', onLeave);
-    camBusy = false;
+    const a = document.createElement('a');
+    a.href = intentUrl;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {
+    addError('Cámara: ' + e.message);
   }
+
+  const unlock = () => { camBusy = false; };
+  document.addEventListener('visibilitychange', unlock, { once: true });
+  window.addEventListener('pagehide', unlock, { once: true });
+  window.addEventListener('blur', unlock, { once: true });
 }
 
 // Valor de una etiqueta SIGPAC de un elemento (primero las guardadas al importar, luego la descripción)
@@ -1074,7 +1069,10 @@ function popup(p, c, f) {
   const camBtn = document.createElement('button');
   camBtn.className = 'camBtn';
   camBtn.textContent = '📷 Cámara';
-  camBtn.onclick = () => { openCameraApp(); };
+  camBtn.onclick = () => {
+  const texto = (props && (tagVal(f, 'REF_SIGPAC') || props.name)) || '';
+  openCameraApp(texto);
+};
   d.append(camBtn);
 
   if (f && (f.geometry.type === 'Polygon' || recinto(f))) {
