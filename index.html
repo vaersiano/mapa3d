@@ -133,7 +133,7 @@ html, body {
 }
 #om select:focus, #tm select:focus { border-color: var(--accent); }
 #om option, #tm option { background: var(--field); color: var(--text); }
-#om .mailText { color: #7fffe6; }
+#om .mailText { color: #000; }
 
 #bTotalMap {
   position: absolute; right: 72px;
@@ -344,7 +344,7 @@ html, body {
 <div id="bar">
   <button class="b" id="bC">Capas</button><button class="b" id="bK">KMZ</button>
   <button class="b" id="bL">Puntos</button><button class="b" id="b3">3D</button>
-  <button class="b" id="bG">GPS</button><button class="b" id="bTrack">TRACK</button><button class="b" id="bO">Opciones</button>
+  <button class="b" id="bG">GPS</button><button class="b" id="bTrack">TRACK</button><button class="b" id="bO" title="Opciones" aria-label="Opciones">⚙️</button>
 </div>
 <div id="bTotalMap" title="Mapa total"><svg viewBox="0 0 40 40"><path d="M5 10L15 5L25 10L35 5V30L25 35L15 30L5 35Z" fill="none" stroke="#fff" stroke-width="2.5"/></svg><b>TOTAL</b></div>
 <div id="cmp"><svg viewBox="0 0 40 40"><path d="M20 2L29 22H11Z" fill="#ff4d3d"/><path d="M20 38L29 22H11Z" fill="#e8eeea"/><text x="20" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">N</text></svg><span id="cd">0°</span><b id="cm">MANUAL</b></div>
