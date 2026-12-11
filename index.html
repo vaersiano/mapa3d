@@ -86,14 +86,14 @@ html, body {
 /* Barra superior: los 7 botones ocupan toda la línea; la fuente se adapta al ancho */
 #bar {
   position: absolute; top: env(safe-area-inset-top, 12px);
-  left: 12px; right: 12px; z-index: 5;
-  display: flex; gap: 6px; padding: 8px;
+  left: 4px; right: 4px; z-index: 5;
+  display: flex; gap: 4px; padding: 4px;
   overflow: hidden;
 }
 #bar .b {
   flex: 1 1 0; min-width: 0;
   padding: 8px 2px; min-height: 40px;
-  font-size: clamp(9px, 2.9vw, 13px);
+  font-size: clamp(9px, 3.2vw, 14px);
 }
 
 /* Buzz visual */
@@ -1701,6 +1701,11 @@ function optMenu() {
   m.append(eh);
   const wa = btn('Enviar mensaje a sergiotas@hotmail.com');
   wa.classList.add('mailText');
+  wa.onclick = () => {
+    const subj = 'Mapa 3D - mensaje';
+    const body = 'Escribe aquí tu mensaje.\n\n—\nEnviado desde Mapa 3D';
+    window.location.href = 'mailto:sergiotas@hotmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  };
   m.append(wa);
   const z = btn('Borrar todos los puntos'); z.onclick = () => { if (confirm('¿Borrar todos los puntos importados?')) { data.features = []; visited.clear(); saveVisited(); selectedFeature = null; map.getSource('sel').setData(EMPTY); updSelArrow(); save(); render(); optMenu(); } }; m.append(z);
   const v = btn('Borrar marcas de visitados'); v.onclick = () => { visited.clear(); saveVisited(); if (map.getLayer('kml-visit')) map.setFilter('kml-visit', ['all', ['==', ['geometry-type'], 'Polygon'], ['in', ['get', 'id'], ['literal', []]]]); syncVisitedToMap(); render(); msg('Marcas de visitados borradas'); optMenu(); }; m.append(v);
